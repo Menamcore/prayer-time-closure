@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prayer Closure Windows</title>
+<meta name="claude:search" content="A prayer-time calculator that shows when shops are likely closed around each daily prayer. It computes prayer times offline, adds the wait for iqama, the prayer length and a shop buffer, then says if shops are open now and whether a trip would arrive during a closure. English and Arabic, with adjustable settings and calculation method presets.">
+<style>
+:root{--bg:#f3f7f5;--card:#fff;--tx:#14231d;--mu:#5b6f66;--ln:#d5e2dc;--ac:#1f7a56;--bad:#c0392b;--ok:#1a8a4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1f1a;--card:#1a2f27;--tx:#eef5f1;--mu:#9bb3a8;--ln:#2c4a3e;--ac:#2e9d6f;--bad:#ff7b7b;--ok:#7bff9b}}
+:root[data-theme="dark"]{--bg:#0f1f1a;--card:#1a2f27;--tx:#eef5f1;--mu:#9bb3a8;--ln:#2c4a3e;--ac:#2e9d6f;--bad:#ff7b7b;--ok:#7bff9b}
+html,body{margin:0}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:16px;max-width:480px;margin:auto;line-height:1.4}
+h1{font-size:19px;margin:4px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:10px 0}
+.big{font-size:21px;font-weight:700}.bad{color:var(--bad)}.ok{color:var(--ok)}.mu{color:var(--mu);font-size:14px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px}.row:last-child{border:0}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:14px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+input,select{padding:5px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);font-size:14px}
+input{width:76px}select{max-width:60%}h3{font-size:14px;margin:14px 0 4px;color:var(--mu)}#set{display:none}
+</style></head><body>
+<h1><span data-i="title"></span><span><button id="lg" onclick="tgl()">العربية</button> <button onclick="tg()">&#9881;</button></span></h1>
+<div class="card"><div id="st" class="big"></div><div id="sub" class="mu"></div></div>
+<div class="card"><b data-i="trip"></b>
+<label><span data-i="tv"></span><input id="tv" type="number" value="15" oninput="save()"></label>
+<label><span data-i="lv"></span><input id="lv" type="time" style="width:110px" oninput="save()"></label>
+<div id="tr" class="big" style="font-size:17px;margin-top:8px"></div><div id="trs" class="mu"></div></div>
+<div class="card"><div id="list"></div></div>
+<div class="card" id="set"><b data-i="set"></b>
+<label><span data-i="meth"></span><select id="meth" onchange="pick()"><option value="mwl">Muslim World League</option><option value="egy">Egyptian General Authority</option><option value="umm">Umm al-Qura</option><option value="kar">Karachi</option><option value="isna">ISNA</option><option value="cus">Custom</option></select></label>
+<label><span data-i="asr"></span><select id="asr"><option value="1">Standard</option><option value="2">Hanafi</option></select></label>
+<label><span data-i="city"></span><select id="city" onchange="pickCity()"><option value="32.89,13.19">Tripoli · طرابلس</option><option value="32.62,12.73">Kikla (Kala) · القلعة</option><option value="32.17,13.02">Gharyan · غريان</option><option value="32.06,12.53">Yefren · يفرن</option><option value="31.99,12.00">Jadu · جادو</option><option value="31.87,10.98">Nalut · نالوت</option><option value="31.44,13.00">Mizda · مزدة</option><option value="32.76,12.73">Zawiya · الزاوية</option><option value="32.79,12.49">Sabratha · صبراتة</option><option value="32.93,12.08">Zuwara · زوارة</option><option value="32.43,13.63">Tarhuna · ترهونة</option><option value="32.65,14.26">Khoms · الخمس</option><option value="32.47,14.57">Zliten · زليتن</option><option value="32.38,15.09">Misrata · مصراتة</option><option value="31.76,14.01">Bani Walid · بني وليد</option><option value="31.21,16.59">Sirte · سرت</option><option value="30.76,20.23">Ajdabiya · أجدابيا</option><option value="32.12,20.07">Benghazi · بنغازي</option><option value="32.49,20.83">Al Marj · المرج</option><option value="32.82,21.86">Shahhat · شحات</option><option value="32.77,21.75">Bayda · البيضاء</option><option value="32.77,22.64">Derna · درنة</option><option value="32.08,23.96">Tobruk · طبرق</option><option value="30.13,9.50">Ghadames · غدامس</option><option value="27.04,14.43">Sabha · سبها</option><option value="27.55,14.27">Brak · براك</option><option value="26.59,12.78">Awbari · أوباري</option><option value="25.92,13.92">Murzuq · مرزق</option><option value="24.96,10.17">Ghat · غات</option><option value="24.19,23.29">Kufra · الكفرة</option></select></label>
+<label><span data-i="lat"></span><input id="lat" value="32.89"></label>
+<label><span data-i="lon"></span><input id="lon" value="13.19"></label>
+<label><span data-i="tz"></span><input id="tz" value="2"></label>
+<label><span data-i="fa"></span><input id="fa" value="18"></label>
+<label><span data-i="ia"></span><input id="ia" value="17"></label>
+<label><span data-i="im"></span><input id="im" value="0"></label>
+<h3 data-i="gap"></h3>
+<label><span data-p="0"></span><input id="g0" value="20"></label><label><span data-p="1"></span><input id="g1" value="15"></label><label><span data-p="2"></span><input id="g2" value="15"></label><label><span data-p="3"></span><input id="g3" value="8"></label><label><span data-p="4"></span><input id="g4" value="15"></label>
+<h3 data-i="dur"></h3>
+<label><span data-p="0"></span><input id="d0" value="10"></label><label><span data-p="1"></span><input id="d1" value="10"></label><label><span data-p="2"></span><input id="d2" value="10"></label><label><span data-p="3"></span><input id="d3" value="8"></label><label><span data-p="4"></span><input id="d4" value="12"></label>
+<label><span data-i="fri"></span><input id="d5" value="60"></label>
+<label><span data-i="buf"></span><input id="buf" value="5"></label>
+<p><button onclick="save()" data-i="save"></button> <button onclick="reset()" data-i="reset"></button></p></div>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['meth','asr','city','lat','lon','tz','fa','ia','im','g0','g1','g2','g3','g4','d0','d1','d2','d3','d4','d5','buf','tv','lv'];
+const defs={};ids.forEach(i=>defs[i]=$(i).value);
+const P={en:['Fajr','Dhuhr','Asr','Maghrib','Isha'],ar:['الفجر','الظهر','العصر','المغرب','العشاء']};
+const L={en:{title:'Prayer Closure Windows',trip:'Trip check',tv:'Travel time (min)',lv:'Leaving at (empty = now)',set:'Settings',city:'City',meth:'Method',asr:'Asr rule',lat:'Latitude',lon:'Longitude',tz:'Timezone offset (h)',fa:'Fajr angle',ia:'Isha angle',im:'Isha min after Maghrib (0 = angle)',gap:'Minutes from adhan to iqama',dur:'Prayer length (min)',fri:'Friday Dhuhr (min)',buf:'Shop buffer after prayer (min)',save:'Save',reset:'Reset defaults',adhan:'adhan',closed:'closed',cl:'Likely closed: ',re:'Probably reopens around {t} (in {m} min)',op:'Likely open',nx:'Next closure: {n} at {t}',arr:'You would arrive at {t}, during the {n} closure',lv2:'Leave at {t} to arrive as shops reopen (about {r}).',arO:'You would arrive at {t} and shops should be open',left:'About {m} min before the {n} closure at {t}.'},
+ar:{title:'أوقات إغلاق المحلات وقت الصلاة',trip:'فحص الرحلة',tv:'مدة الطريق (دقيقة)',lv:'وقت الانطلاق (فارغ = الآن)',set:'الإعدادات',city:'المدينة',meth:'طريقة الحساب',asr:'قاعدة العصر',lat:'خط العرض',lon:'خط الطول',tz:'فرق التوقيت (ساعة)',fa:'زاوية الفجر',ia:'زاوية العشاء',im:'دقائق العشاء بعد المغرب (0 = زاوية)',gap:'الدقائق من الأذان إلى الإقامة',dur:'مدة الصلاة (دقيقة)',fri:'ظهر الجمعة (دقيقة)',buf:'إضافة للمحلات بعد الصلاة (دقيقة)',save:'حفظ',reset:'استعادة الافتراضي',adhan:'الأذان',closed:'مغلق',cl:'غالبًا مغلق: ',re:'غالبًا يفتح قرابة {t} (بعد {m} دقيقة)',op:'غالبًا مفتوح',nx:'الإغلاق القادم: {n} عند {t}',arr:'ستصل عند {t} أثناء إغلاق {n}',lv2:'انطلق عند {t} لتصل عند فتح المحلات (قرابة {r}).',arO:'ستصل عند {t} والمحلات غالبًا مفتوحة',left:'متبقي قرابة {m} دقيقة قبل إغلاق {n} عند {t}.'}};
+let lang='en';const tx=(k,v={})=>L[lang][k].replace(/\{(\w+)\}/g,(_,x)=>v[x]);
+const M={mwl:[18,17,0],egy:[19.5,17.5,0],umm:[18.5,0,90],kar:[18,18,0],isna:[15,15,0]};
+function pickCity(){const v=$('city').value.split(',');$('lat').value=v[0];$('lon').value=v[1];save()}
+function pick(){const m=M[$('meth').value];if(!m)return;$('fa').value=m[0];$('ia').value=m[1];$('im').value=m[2]}
+function load(){try{const s=JSON.parse(localStorage.getItem('pcw')||'{}');ids.forEach(i=>{if(s[i]!==undefined)$(i).value=s[i]});if(s.lang)lang=s.lang}catch(e){}}
+function save(){try{const s={lang};ids.forEach(i=>s[i]=$(i).value);localStorage.setItem('pcw',JSON.stringify(s))}catch(e){}render()}
+function reset(){try{localStorage.removeItem('pcw')}catch(e){}ids.forEach(i=>$(i).value=defs[i]);render()}
+function tg(){const e=$('set');e.style.display=e.style.display=='block'?'none':'block'}
+function tgl(){lang=lang=='en'?'ar':'en';save()}
+const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),tan=x=>Math.tan(x*R);
+function times(date){
+ const lat=+$('lat').value,lon=+$('lon').value,tz=+$('tz').value,y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+ const jd=Date.UTC(y,m-1,d)/86400000+2440587.5-lon/360,D=jd-2451545,g=(357.529+0.98560028*D)%360,q=(280.459+0.98564736*D)%360;
+ const Ls=(q+1.915*sin(g)+0.02*sin(2*g))%360,e=23.439-0.00000036*D;
+ let RA=Math.atan2(cos(e)*sin(Ls),cos(Ls))/R/15;RA=(RA+24)%24;
+ const decl=Math.asin(sin(e)*sin(Ls))/R,eqt=q/15-RA,noon=12+tz-lon/15-((eqt+12)%24-12);
+ const t=a=>Math.acos((-sin(a)-sin(lat)*sin(decl))/(cos(lat)*cos(decl)))/R/15;
+ const a=Math.atan(1/(+$('asr').value+tan(Math.abs(lat-decl))))/R;
+ const asr=Math.acos((sin(a)-sin(lat)*sin(decl))/(cos(lat)*cos(decl)))/R/15;
+ const mag=noon+t(0.833),im=+$('im').value,isha=im>0?mag+im/60:noon+t(+$('ia').value);
+ return[noon-t(+$('fa').value),noon,noon+asr,mag,isha].map(x=>{const z=new Date(y,m-1,d);z.setMinutes(Math.round(x*60));return z});
+}
+const f=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function win(date){const T=times(date),fri=date.getDay()==5;
+ return T.map((a,i)=>{const gap=+$('g'+i).value,dur=(i==1&&fri)?+$('d5').value:+$('d'+i).value,b=+$('buf').value;
+ return{n:P[lang][i],adhan:a,start:a,end:new Date(a.getTime()+(gap+dur+b)*60000)}})}
+function render(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';$('lg').textContent=lang=='en'?'العربية':'English';
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=L[lang][e.dataset.i]);
+ document.querySelectorAll('[data-p]').forEach(e=>e.textContent=P[lang][e.dataset.p]);
+ const now=new Date(),w=win(now),nw=win(new Date(now.getTime()+864e5));
+ $('list').innerHTML=w.map(x=>`<div class="row"><span>${x.n} (${tx('adhan')} ${f(x.adhan)})</span><span>${tx('closed')} ${f(x.start)} – ${f(x.end)}</span></div>`).join('');
+ const cur=w.find(x=>now>=x.start&&now<x.end);
+ if(cur){$('st').className='big bad';$('st').textContent=tx('cl')+cur.n;$('sub').textContent=tx('re',{t:f(cur.end),m:Math.ceil((cur.end-now)/60000)})}
+ else{const nx=w.find(x=>x.start>now)||nw[0];$('st').className='big ok';$('st').textContent=tx('op');$('sub').textContent=tx('nx',{n:nx.n,t:f(nx.start)})}
+ const tv=+$('tv').value||0;let dep=new Date(now);
+ if($('lv').value){const[h,m]=$('lv').value.split(':');dep=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+h,+m);if(dep<now)dep=new Date(now)}
+ const arr=new Date(dep.getTime()+tv*60000),hit=w.find(x=>arr>=x.start&&arr<x.end);
+ if(hit){$('tr').className='big bad';$('tr').textContent=tx('arr',{t:f(arr),n:hit.n});const ld=new Date(hit.end.getTime()-tv*60000);$('trs').textContent=tx('lv2',{t:f(ld<now?now:ld),r:f(hit.end)})}
+ else{const nx=w.find(x=>x.start>arr)||nw[0];$('tr').className='big ok';$('tr').textContent=tx('arO',{t:f(arr)});$('trs').textContent=tx('left',{m:Math.max(0,Math.floor((nx.start-arr)/60000)),n:nx.n,t:f(nx.start)})}
+}
+load();render();setInterval(render,30000);
+</script></body></html>

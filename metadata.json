@@ -1,0 +1,6 @@
+{
+  "name": "Prayer Windows",
+  "description": "Offline prayer-time shop closure tracker and trip arrival planner in English and Arabic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
